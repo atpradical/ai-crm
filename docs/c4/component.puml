@@ -1,0 +1,32 @@
+@startuml
+title C4 Level 3 — Components
+left to right direction
+rectangle "Telegram" as telegram <<External System>>
+rectangle "Cloudflare Tunnel" as tunnel <<External Infrastructure>>
+rectangle "WeatherAPI.com" as weather <<External System>>
+rectangle "Frankfurter" as exchange <<External System>>
+package "Backend Application [Node.js, Hono]" {
+  component "Bootstrap\nindex.mjs" as bootstrap
+  component "HTTP App" as http
+  component "Telegram Webhook Router" as router
+  component "Start Use Case" as start
+  component "Weather Use Case" as weatherUseCase
+  component "Convert Use Case" as convert
+  component "Telegram API Client" as telegramClient
+  component "Weather API Client" as weatherClient
+  component "Frankfurter API Client" as frankfurterClient
+}
+bootstrap --> http : Запускает сервер
+bootstrap --> telegramClient : Регистрирует webhook
+tunnel --> http : POST /telegram/webhook
+http --> router : Маршрутизирует
+router --> start : /start
+router --> weatherUseCase : /weather
+router --> convert : /convert
+router --> telegramClient : Отправляет ответ
+weatherUseCase --> weatherClient : Запрашивает погоду
+convert --> frankfurterClient : Запрашивает курс
+telegramClient --> telegram : HTTPS
+weatherClient --> weather : HTTPS
+frankfurterClient --> exchange : HTTPS
+@enduml

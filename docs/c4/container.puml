@@ -1,0 +1,18 @@
+@startuml
+title C4 Level 2 — Container
+left to right direction
+actor "Пользователь" as user
+rectangle "Telegram" as telegram <<External System>>
+rectangle "Cloudflare Tunnel" as tunnel <<External Infrastructure>>
+rectangle "WeatherAPI.com" as weather <<External System>>
+rectangle "Frankfurter" as exchange <<External System>>
+package "Weather and Currency Bot" <<Software System>> {
+  rectangle "Backend Application\nNode.js, Hono" as app <<Container>>
+}
+user --> telegram : Команды и ответы
+telegram --> tunnel : Webhook, HTTPS
+tunnel --> app : HTTP localhost:3002
+app --> telegram : Telegram Bot API, HTTPS
+app --> weather : Текущая погода, HTTPS
+app --> exchange : Курс валют, HTTPS
+@enduml

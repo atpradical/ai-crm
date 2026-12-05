@@ -1,0 +1,14 @@
+@startuml
+title C4 Level 1 — System Context
+left to right direction
+actor "Пользователь" as user
+rectangle "Telegram" as telegram <<External System>>
+rectangle "Weather and Currency Bot" as bot <<Software System>>
+rectangle "WeatherAPI.com" as weather <<External System>>
+rectangle "Frankfurter" as exchange <<External System>>
+user --> telegram : Команды и ответы
+telegram --> bot : Обновления через webhook
+bot --> telegram : Ответы и регистрация webhook
+bot --> weather : Текущая погода
+bot --> exchange : Курс валют к USD
+@enduml
