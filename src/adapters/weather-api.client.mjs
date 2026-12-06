@@ -1,11 +1,11 @@
-import {WEATHER_API_KEY} from "../token.mjs";
+import {config} from "../config.mjs";
 
 export const weatherApiClient = {
     async getCurrent(city) {
 
         const url = new URL("https://api.weatherapi.com/v1/current.json");
 
-        url.search = new URLSearchParams({key: WEATHER_API_KEY, q: city, lang: "ru", aqi: "no"});
+        url.search = new URLSearchParams({key: config.weatherApiKey, q: city, lang: "ru", aqi: "no"});
 
         const response = await fetch(url, {signal: AbortSignal.timeout(10000)});
 

@@ -1,9 +1,9 @@
 export const frankfurterApiClient = {
-    async getUsdRate(currency) {
+    async getRate(from, to) {
 
         const url = new URL("https://api.frankfurter.dev/v2/rates");
 
-        url.search = new URLSearchParams({base: currency, quotes: "USD"});
+        url.search = new URLSearchParams({base: from, quotes: to});
 
         const response = await fetch(url, {signal: AbortSignal.timeout(10000)});
 
@@ -25,7 +25,7 @@ export const frankfurterApiClient = {
             return null;
         }
 
-        const item = data.find((rate) => rate.base === currency && rate.quote === "USD");
+        const item = data.find((rate) => rate.base === from && rate.quote === to);
 
         if (!item || !Number.isFinite(item.rate) || item.rate <= 0 || typeof item.date !== "string") {
             throw new Error("Invalid exchange rate response");

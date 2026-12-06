@@ -1,18 +1,25 @@
 @startuml
-title C4 Level 2 — Container
+!include style.iuml
 left to right direction
-actor "Пользователь" as user
-rectangle "Telegram" as telegram <<External System>>
-rectangle "Cloudflare Tunnel" as tunnel <<External Infrastructure>>
-rectangle "WeatherAPI.com" as weather <<External System>>
-rectangle "Frankfurter" as exchange <<External System>>
-package "Weather and Currency Bot" <<Software System>> {
-  rectangle "Backend Application\nNode.js, Hono" as app <<Container>>
+title C4 L2 — контейнеры
+
+rectangle "<&person> Пользователь" as user #FFF8E1
+rectangle "Telegram" as telegram #ECEFF1
+rectangle "Ingress\nCloudflare Tunnel (локально)\nRender (production)" as ingress #ECEFF1
+rectangle "Weather and Currency Bot" as system {
+  rectangle "Backend Application\nNode.js, Hono" as app #BBDEFB
 }
-user --> telegram : Команды и ответы
-telegram --> tunnel : Webhook, HTTPS
-tunnel --> app : HTTP localhost:3002
-app --> telegram : Telegram Bot API, HTTPS
-app --> weather : Текущая погода, HTTPS
-app --> exchange : Курс валют, HTTPS
+rectangle "WeatherAPI.com" as weather #ECEFF1
+rectangle "Frankfurter" as exchange #ECEFF1
+rectangle "JokeAPI" as jokes #ECEFF1
+rectangle "Dog CEO" as dogs #ECEFF1
+
+user --> telegram : 1. команда
+telegram --> ingress : 2. webhook, HTTPS
+ingress --> app : 3. HTTP $PORT
+app --> weather : 4. погода, HTTPS
+app --> exchange : 4. курс, HTTPS
+app --> jokes : 4. шутка, HTTPS
+app --> dogs : 4. URL фото, HTTPS
+telegram <-- app : 5. sendMessage / sendPhoto, HTTPS
 @enduml

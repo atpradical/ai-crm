@@ -1,0 +1,41 @@
+@startuml
+!include ../style.iuml
+left to right direction
+title Deployment — production (Render)
+
+rectangle "<&person> Пользователь" as user #FFF8E1
+node "Устройство пользователя" as device {
+  artifact "Telegram client" as client
+}
+cloud "Telegram" as tgCloud {
+  node "Telegram Bot API" as telegram
+}
+cloud "Render" as render {
+  node "Load balancer\nhttps://<service>.onrender.com" as lb
+  node "Web Service, free\nNode.js 22.9+" as service {
+    artifact "Bot Backend\nnpm start, :$PORT" as app
+  }
+  artifact "Environment\nсекреты (sync: false)\nRENDER_EXTERNAL_URL" as env
+}
+cloud "GitHub" as github {
+  artifact "Repository\nrender.yaml" as repo
+}
+cloud "Внешние API" as apis {
+  node "WeatherAPI.com" as weather
+  node "Frankfurter" as exchange
+  node "JokeAPI" as jokes
+  node "Dog CEO" as dogs
+}
+
+user --> client : 0. пишет команду
+client --> telegram : 1. сообщение
+telegram --> lb : 2. webhook, HTTPS
+lb --> app : 3. HTTP $PORT\n(и GET /health)
+app --> weather : 4. HTTPS
+app --> exchange : 4. HTTPS
+app --> jokes : 4. HTTPS
+app --> dogs : 4. HTTPS
+telegram <-- app : 5. ответ, HTTPS
+repo ..> app : автодеплой\n(кроме docs/**, *.md)
+env ..> app : переменные окружения
+@enduml
