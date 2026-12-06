@@ -1,5 +1,6 @@
 export const startPresenter = {
-    present() {
-        return "Привет! Я помогу узнать погоду и курс валют.\n\n/weather <город> — текущая погода\n/convert <сумма> <валюта> — перевод в USD\n\nНапример: /weather Минск или /convert 100 EUR";
+    present(firstName) {
+        const greeting = firstName ? `👋 Привет, ${firstName}!` : "👋 Привет!";
+        return `${greeting} Я умею конвертировать валюты, показывать погоду и шутить.\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/joke programming`;
     },
 };

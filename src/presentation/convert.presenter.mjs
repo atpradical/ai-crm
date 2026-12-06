@@ -1,12 +1,12 @@
 export const convertPresenter = {
-    present({amount, currency, converted, rate, date}) {
+    present({amount, from, to, converted, rate, date}) {
         const formatted = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2}).format(converted);
-        if (!rate) return `${amount} ${currency} = ${formatted} USD`;
-        return `${amount} ${currency} ≈ ${formatted} USD\nКурс: 1 ${currency} = ${rate} USD (${date})`;
+        if (!rate) return `${amount} ${from} = ${formatted} ${to}`;
+        return `${amount} ${from} ≈ ${formatted} ${to}\nКурс: 1 ${from} = ${rate} ${to} (${date})`;
     },
 
     presentUsage() {
-        return "Укажите сумму и код валюты: /convert 100 EUR";
+        return "Укажите сумму и две валюты: /convert 100 USD EUR";
     },
 
     presentAmountOutOfRange() {
@@ -14,7 +14,7 @@ export const convertPresenter = {
     },
 
     presentCurrencyNotFound() {
-        return "Не удалось найти курс этой валюты. Проверьте код, например EUR.";
+        return "Не удалось найти курс для этих валют. Проверьте коды, например USD и EUR.";
     },
 
     presentServiceError() {

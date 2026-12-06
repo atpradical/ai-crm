@@ -1,12 +1,16 @@
-# Weather and currency Telegram bot
+# Telegram bot: weather, currency and jokes
 
-Учебный Telegram-бот на Node.js и Hono. Принимает сообщения через webhook, показывает текущую погоду и переводит валюты в доллары США.
+Учебный Telegram-бот на Node.js и Hono. Принимает сообщения через webhook, показывает погоду, конвертирует валюты и присылает шутки.
 
 ## Команды
 
-- `/start` — список команд.
-- `/weather Минск` — текущая температура и описание погоды из WeatherAPI.com.
-- `/convert 100 EUR` — сумма в USD по последнему доступному курсу Frankfurter. Курсы обновляются не непрерывно; дата указана в ответе.
+- `/start` — приветствие по имени и примеры команд.
+- `/weather Минск` — текущая погода из WeatherAPI.com.
+- `/convert 100 USD EUR` — конвертация по последнему курсу Frankfurter, дата курса в ответе.
+- `/joke` или `/joke programming` — случайная безопасная шутка из JokeAPI, с категорией — из неё (Any, Misc, Programming, Pun, Spooky, Christmas).
+- Любое другое сообщение — «Рад буду помочь, выбери команду» и список команд.
+
+Спецификации — в [docs/specs](docs/specs), диаграммы сценариев — в [docs/use-cases](docs/use-cases).
 
 ## Production
 
@@ -29,7 +33,32 @@
 
 ## Архитектура
 
-Код лежит в `src/`: `presentation` (HTTP, роутер, presenter'ы) → `application` (use case'ы) → `adapters` (Telegram, WeatherAPI, Frankfurter). Правила слоёв и именования — в [AGENTS.md](AGENTS.md). Диаграммы PlantUML — в `docs/c4`: `context.puml` и `container.puml` в корне, компоненты по сценариям в `component/` (читаются сверху вниз по слоям), deployment в `deployment/` (`local.puml`, `production.puml`). Общий стиль — `style.iuml`.
+Код лежит в `src/`: `presentation` (HTTP, роутер, presenter'ы) → `application` (use case'ы) → `adapters` (Telegram, WeatherAPI, Frankfurter). Правила слоёв и именования — в [AGENTS.md](AGENTS.md). Диаграммы PlantUML — в `docs/c4`: `context.puml` и `container.puml` в корне, компоненты по сценариям в `component/` (читаются сверху вниз по слоям), deployment в `deployment/` (`local.puml`, `production.puml`). Общий стиль — `style.iuml`. Use case диаграммы (успех и отказы) — в `docs/use-cases`.
+
+## Ручная проверка
+
+Тестов пока нет; сценарии пройдены вручную в Telegram. Сбой JokeAPI проверяется запуском с `JOKE_API_BASE_URL=https://v2.jokeapi.dev/nope`.
+
+| # | Сообщение | Ожидаемый ответ | Статус |
+|---|---|---|---|
+| 1 | `/start` | «👋 Привет, <имя>! …» с примерами `/convert`, `/weather`, `/joke` | ⏳ |
+| 2 | `привет` | «Рад буду помочь, выбери команду:» и список команд с `/joke` | ⏳ |
+| 3 | `/joke` | 😄 случайная шутка | ⏳ |
+| 4 | `/joke programming` | 😄 шутка про программирование | ⏳ |
+| 5 | `/Joke@<bot> PROGRAMMING` | 😄 шутка про программирование | ⏳ |
+| 6 | `/joke` (шутка из двух частей) | Завязка, пустая строка, развязка | ⏳ |
+| 7 | `/joke` (шутка из одной части) | Текст шутки | ⏳ |
+| 8 | `/joke foo` | «❌ Не нашёл шуток в категории «foo».» + формат | ⏳ |
+| 9 | `/joke dark` | «❌ Не нашёл шуток в категории «dark».» + формат (в safe-mode их нет) | ⏳ |
+| 10 | `/joke programming please` | «🤔 Не понял запрос.» + формат | ⏳ |
+| 11 | `/joke` при неверном `JOKE_API_BASE_URL` | «⚠️ Сервис шуток сейчас недоступен, попробуй позже.» | ⏳ |
+| 12 | `/weather Минск` после п. 11 | Погода, бот работает дальше | ⏳ |
+| 13 | `/convert 10 usd eur` | «10 USD ≈ … EUR» и курс с датой | ⏳ |
+| 14 | `/convert 10 usd xxx` | «Не удалось найти курс для этих валют…» | ⏳ |
+| 15 | `/convert 100` | «Укажите сумму и две валюты: /convert 100 USD EUR» | ⏳ |
+| 16 | `/weather` | «Укажите город: /weather Минск» | ⏳ |
+
+Статусы: ✅ пройдено, ❌ не пройдено, ⏳ не проверено.
 
 ## Скриншот диалога
 

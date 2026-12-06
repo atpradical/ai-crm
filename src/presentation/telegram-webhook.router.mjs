@@ -4,6 +4,8 @@ import {telegramApiClient} from "../adapters/telegram-api.client.mjs";
 import {startUseCase} from "../application/start.use-case.mjs";
 import {weatherUseCase} from "../application/weather.use-case.mjs";
 import {convertUseCase} from "../application/convert.use-case.mjs";
+import {jokeUseCase} from "../application/joke.use-case.mjs";
+import {defaultReplyPresenter} from "./default-reply.presenter.mjs";
 
 export const telegramWebhookRouter = new Hono();
 
@@ -28,27 +30,32 @@ telegramWebhookRouter.post("/webhook", async (c) => {
 
     const text = typeof message.text === "string" ? message.text.trim() : "";
 
-    const match = text.match(/^\/(start|weather|convert)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]*))?$/i);
+    const match = text.match(/^\/(start|weather|convert|joke)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]*))?$/i);
 
-    console.log(`Update ${update.update_id}: ${match ? `/${match[1].toLowerCase()}` : "unknown"}`);
+    const command = match?.[1].toLowerCase();
+    const args = match?.[2] ?? "";
+
+    console.log(`Update ${update.update_id}: ${command ? `/${command}` : "default reply"}`);
 
     let reply;
 
-    if (!match) {
-        reply = "Неизвестная команда. Отправьте /start, чтобы увидеть список команд.";
-    } else if (match[1].toLowerCase() === "start") {
-        reply = startUseCase.execute();
-    } else if (match[1].toLowerCase() === "weather") {
-        reply = await weatherUseCase.execute(match[2] ?? "");
+    if (!command) {
+        reply = defaultReplyPresenter.present();
+    } else if (command === "start") {
+        reply = startUseCase.execute(message.from?.first_name);
+    } else if (command === "weather") {
+        reply = await weatherUseCase.execute(args);
+    } else if (command === "convert") {
+        reply = await convertUseCase.execute(args);
     } else {
-        reply = await convertUseCase.execute(match[2] ?? "");
+        reply = await jokeUseCase.execute(args);
     }
 
     try {
         await telegramApiClient.sendMessage(message.chat.id, reply);
     } catch (error) {
-        console.error("Failed to send Telegram message:", error.message);
-        return c.json({message: "Failed to send message"}, 500);
+        // Still answer 200: a non-2xx makes Telegram redeliver the update, so old replies arrive late.
+        console.error(`Failed to send reply to update ${update.update_id}:`, error.message);
     }
 
     return c.json({});
