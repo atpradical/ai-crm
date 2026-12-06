@@ -3,6 +3,7 @@ services:
     name: ai-crm-bot
     runtime: node
     plan: free
+    branch: main
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
