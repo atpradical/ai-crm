@@ -24,6 +24,7 @@ cloud "Внешние API" as apis {
   node "WeatherAPI.com" as weather
   node "Frankfurter" as exchange
   node "JokeAPI" as jokes
+  node "Dog CEO" as dogs
 }
 
 user --> client : 0. пишет команду
@@ -33,6 +34,7 @@ lb --> app : 3. HTTP $PORT\n(и GET /health)
 app --> weather : 4. HTTPS
 app --> exchange : 4. HTTPS
 app --> jokes : 4. HTTPS
+app --> dogs : 4. HTTPS
 telegram <-- app : 5. ответ, HTTPS
 repo ..> app : автодеплой\n(кроме docs/**, *.md)
 env ..> app : переменные окружения

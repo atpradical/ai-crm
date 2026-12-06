@@ -24,6 +24,7 @@ cloud "Внешние API" as apis {
   node "WeatherAPI.com" as weather
   node "Frankfurter" as exchange
   node "JokeAPI" as jokes
+  node "Dog CEO" as dogs
 }
 
 user --> client : 0. пишет команду
@@ -35,5 +36,6 @@ env ..> app : переменные окружения
 app --> weather : 5. HTTPS
 app --> exchange : 5. HTTPS
 app --> jokes : 5. HTTPS
+app --> dogs : 5. HTTPS
 telegram <-- app : 6. ответ, HTTPS
 @enduml

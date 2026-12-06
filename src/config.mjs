@@ -25,4 +25,5 @@ export const config = {
     weatherApiKey: requireEnv("WEATHER_API_KEY"),
     webhookBaseUrl: readWebhookBaseUrl(),
     jokeApiBaseUrl: readOptionalUrl("JOKE_API_BASE_URL", "https://v2.jokeapi.dev"),
+    dogApiBaseUrl: readOptionalUrl("DOG_API_BASE_URL", "https://dog.ceo/api"),
 };

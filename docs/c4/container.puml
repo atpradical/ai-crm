@@ -12,6 +12,7 @@ rectangle "Weather and Currency Bot" as system {
 rectangle "WeatherAPI.com" as weather #ECEFF1
 rectangle "Frankfurter" as exchange #ECEFF1
 rectangle "JokeAPI" as jokes #ECEFF1
+rectangle "Dog CEO" as dogs #ECEFF1
 
 user --> telegram : 1. команда
 telegram --> ingress : 2. webhook, HTTPS
@@ -19,5 +20,6 @@ ingress --> app : 3. HTTP $PORT
 app --> weather : 4. погода, HTTPS
 app --> exchange : 4. курс, HTTPS
 app --> jokes : 4. шутка, HTTPS
-telegram <-- app : 5. sendMessage, HTTPS
+app --> dogs : 4. URL фото, HTTPS
+telegram <-- app : 5. sendMessage / sendPhoto, HTTPS
 @enduml

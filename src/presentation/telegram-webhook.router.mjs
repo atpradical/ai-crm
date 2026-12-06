@@ -5,6 +5,7 @@ import {startUseCase} from "../application/start.use-case.mjs";
 import {weatherUseCase} from "../application/weather.use-case.mjs";
 import {convertUseCase} from "../application/convert.use-case.mjs";
 import {jokeUseCase} from "../application/joke.use-case.mjs";
+import {dogUseCase} from "../application/dog.use-case.mjs";
 import {defaultReplyPresenter} from "./default-reply.presenter.mjs";
 
 export const telegramWebhookRouter = new Hono();
@@ -30,7 +31,7 @@ telegramWebhookRouter.post("/webhook", async (c) => {
 
     const text = typeof message.text === "string" ? message.text.trim() : "";
 
-    const match = text.match(/^\/(start|weather|convert|joke)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]*))?$/i);
+    const match = text.match(/^\/(start|weather|convert|joke|dog)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]*))?$/i);
 
     const command = match?.[1].toLowerCase();
     const args = match?.[2] ?? "";
@@ -47,9 +48,13 @@ telegramWebhookRouter.post("/webhook", async (c) => {
         reply = await weatherUseCase.execute(args);
     } else if (command === "convert") {
         reply = await convertUseCase.execute(args);
-    } else {
+    } else if (command === "joke") {
         reply = await jokeUseCase.execute(args);
+    } else {
+        reply = await dogUseCase.execute(message.chat.id);
     }
+
+    if (!reply) return c.json({});
 
     try {
         await telegramApiClient.sendMessage(message.chat.id, reply);

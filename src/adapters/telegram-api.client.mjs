@@ -19,6 +19,10 @@ export const telegramApiClient = {
         return this.call("sendMessage", {chat_id: chatId, text});
     },
 
+    async sendPhoto(chatId, photoUrl) {
+        return this.call("sendPhoto", {chat_id: chatId, photo: photoUrl});
+    },
+
     async setWebhook(url) {
         return this.call("setWebhook", {url, secret_token: config.webhookSecret});
     },
