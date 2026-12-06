@@ -1,14 +1,17 @@
 @startuml
-title C4 Level 1 — System Context
+!include style.iuml
 left to right direction
-actor "Пользователь" as user
-rectangle "Telegram" as telegram <<External System>>
-rectangle "Weather and Currency Bot" as bot <<Software System>>
-rectangle "WeatherAPI.com" as weather <<External System>>
-rectangle "Frankfurter" as exchange <<External System>>
-user --> telegram : Команды и ответы
-telegram --> bot : Обновления через webhook
-bot --> telegram : Ответы и регистрация webhook
-bot --> weather : Текущая погода
-bot --> exchange : Курс валют к USD
+title C4 L1 — контекст системы\nчитать слева направо
+
+rectangle "<&person> Пользователь" as user #FFF8E1
+rectangle "Telegram" as telegram #ECEFF1
+rectangle "Weather and Currency Bot\nкоманды /start, /weather, /convert" as bot #BBDEFB
+rectangle "WeatherAPI.com\nтекущая погода" as weather #ECEFF1
+rectangle "Frankfurter\nкурсы валют" as exchange #ECEFF1
+
+user --> telegram : 1. команда
+telegram --> bot : 2. webhook
+bot --> weather : 3. запрос данных
+bot --> exchange : 3. запрос данных
+telegram <-- bot : 4. ответ (sendMessage)
 @enduml

@@ -1,0 +1,36 @@
+@startuml
+!include ../style.iuml
+left to right direction
+title C4 L3 — компоненты: запуск и /health\nпоток слева направо, слои — столбцы; A — старт, B — проверка живости
+
+rectangle "<&cog> Переменные окружения\n.env, .env.local или Render" as env #ECEFF1
+rectangle "<&pulse> Render health check\nили разработчик с curl" as monitor #FFF8E1
+
+rectangle "Backend Application [Node.js, Hono]" as backend {
+  rectangle "bootstrap\nконфигурация и запуск" as bootstrap #F3E5F5 {
+    component "Config\nconfig.mjs" as config #FFFFFF
+    component "Bootstrap\nindex.mjs" as index #FFFFFF
+  }
+  rectangle "presentation\nвход HTTP" as presentation #E3F2FD {
+    component "HTTP App\nhttp.app.mjs" as http #FFFFFF
+    component "Health Router\nhealth.router.mjs" as health #FFFFFF
+  }
+  rectangle "adapters\nвызовы внешних API" as adapters #FFF3E0 {
+    component "Telegram API Client\ntelegram-api.client.mjs" as tgClient #FFFFFF
+  }
+}
+
+rectangle "Telegram Bot API" as telegram #ECEFF1
+
+env --> config : A1. process.env (нет обязательной → падение)
+config -[norank]-> index : A2. config
+index --> http : A3. serve(port)
+index --> tgClient : A4. setWebhook(url)
+tgClient --> telegram : A5. HTTPS
+
+monitor --> http : B1. GET /health
+http -[norank]-> health : B2. {"status":"ok"}, 200
+
+' keep adapters in their own column after presentation
+http -[hidden]-> tgClient
+@enduml

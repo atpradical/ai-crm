@@ -1,0 +1,37 @@
+@startuml
+!include ../style.iuml
+left to right direction
+title Deployment — локальный запуск\nчитать слева направо
+
+rectangle "<&person> Пользователь" as user #FFF8E1
+node "Устройство пользователя" as device {
+  artifact "Telegram client" as client
+}
+cloud "Telegram" as tgCloud {
+  node "Telegram Bot API" as telegram
+}
+cloud "Cloudflare" as cf {
+  node "Quick Tunnel\nhttps://*.trycloudflare.com" as tunnel
+}
+node "Машина разработчика" as dev {
+  node "cloudflared" as cloudflared
+  node "Node.js 22.9+" as nodejs {
+    artifact "Bot Backend\nnpm start, :3002" as app
+  }
+  artifact ".env / .env.local" as env
+}
+cloud "Внешние API" as apis {
+  node "WeatherAPI.com" as weather
+  node "Frankfurter" as exchange
+}
+
+user --> client : 0. пишет команду
+client --> telegram : 1. сообщение
+telegram --> tunnel : 2. webhook, HTTPS
+tunnel --> cloudflared : 3. туннель
+cloudflared --> app : 4. HTTP localhost:3002
+env ..> app : переменные окружения
+app --> weather : 5. HTTPS
+app --> exchange : 5. HTTPS
+telegram <-- app : 6. ответ, HTTPS
+@enduml

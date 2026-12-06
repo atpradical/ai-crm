@@ -1,14 +1,14 @@
 import {Hono} from "hono";
-import {WEBHOOK_SECRET} from "../token.mjs";
-import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
-import {startUseCase} from "../application/start-use-case.mjs";
-import {weatherUseCase} from "../application/weather-use-case.mjs";
-import {convertUseCase} from "../application/convert-use-case.mjs";
+import {config} from "../config.mjs";
+import {telegramApiClient} from "../adapters/telegram-api.client.mjs";
+import {startUseCase} from "../application/start.use-case.mjs";
+import {weatherUseCase} from "../application/weather.use-case.mjs";
+import {convertUseCase} from "../application/convert.use-case.mjs";
 
 export const telegramWebhookRouter = new Hono();
 
 telegramWebhookRouter.post("/webhook", async (c) => {
-    if (c.req.header("X-Telegram-Bot-Api-Secret-Token") !== WEBHOOK_SECRET) {
+    if (c.req.header("X-Telegram-Bot-Api-Secret-Token") !== config.webhookSecret) {
         return c.json({message: "Unauthorized"}, 401);
     }
 
@@ -29,6 +29,8 @@ telegramWebhookRouter.post("/webhook", async (c) => {
     const text = typeof message.text === "string" ? message.text.trim() : "";
 
     const match = text.match(/^\/(start|weather|convert)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]*))?$/i);
+
+    console.log(`Update ${update.update_id}: ${match ? `/${match[1].toLowerCase()}` : "unknown"}`);
 
     let reply;
 
